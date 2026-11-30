@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Simulateur Prévoyance Stagiaires · PRAGA</title>
+<!-- Police Raleway hébergée par PRAGA (dépôt notices-et-simulateurs/fonts) : aucun appel aux serveurs de Google -->
+<link rel="preload" href="https://pragaassurances.github.io/notices-et-simulateurs/fonts/raleway-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:'Raleway';font-style:normal;font-weight:100 900;font-display:swap;src:url("https://pragaassurances.github.io/notices-et-simulateurs/fonts/raleway-latin-wght-normal.woff2") format("woff2");}</style>
+<!-- Tarifs : fichier unique partagé par tous les simulateurs (dépôt notices-et-simulateurs/tarifs) -->
+<script src="https://pragaassurances.github.io/notices-et-simulateurs/tarifs/tarifs-praga.js"></script>
+<script>
+// Si le fichier de tarifs n'a pas pu être chargé : message clair, aucun calcul
+if (!window.PRAGA_TARIFS) document.addEventListener('DOMContentLoaded', () => {
+  const d = document.createElement('div');
+  d.setAttribute('role', 'alert');
+  d.style.cssText = 'margin:1rem auto;max-width:900px;padding:14px 18px;border-radius:12px;background:#FAEAF2;color:#9E1F5C;border:1px solid #F0C0D8;font-weight:600;line-height:1.5;';
+  d.textContent = "Les taux n'ont pas pu être chargés. Merci de recharger la page dans quelques instants.";
+  (document.querySelector('main') || document.body).prepend(d);
+});
+// Prévoyance Stagiaires : plafond du régime PRAGA par année et taux des garanties (en %)
+const STAG = (window.PRAGA_TARIFS && window.PRAGA_TARIFS.prevoyanceStagiaires) || {};
+// Plafond du régime PRAGA = plafond RCO de l'année, lu dans le référentiel commun
+const REFERENTIEL = (window.PRAGA_TARIFS && window.PRAGA_TARIFS.referentiel) || {};
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --blue:#233C7D; --blue-dark:#1A2D60; --blue-mid:#2E4E9F;
+    --blue-pale:#EBF0FA; --blue-light:#C6D2EE;
+    --fuchsia:#C42873; --fuchsia-dark:#9E1F5C;
+    --fuchsia-pale:#FAEAF2; --fuchsia-light:#F0C0D8;
+    --n900:#1C1C1E; --n700:#3A3A3C; --n500:#636366;
+    --n300:#C7C7CC; --n100:#F2F2F7; --n50:#F8F8FB; --white:#FFFFFF;
+    --r-sm:6px; --r-md:10px; --r-lg:16px;
+    --shadow:0 2px 12px rgba(35,60,125,0.08),0 1px 3px rgba(35,60,125,0.05);
+  }
+  html { font-size:16px; }
+  button, input, select { font-variant-numeric:inherit; }
+  body { font-family:'Raleway',sans-serif; font-variant-numeric:lining-nums; background:var(--n100); color:var(--n900); line-height:1.6; min-height:100vh; }
+
+  .site-header { background:var(--blue); padding:0 2.5rem; height:70px; display:flex; align-items:center; justify-content:space-between; }
+  .header-logo { display:flex; align-items:center; gap:13px; text-decoration:none; }
+  .logo-mark { width:42px; height:42px; background:var(--white); border-radius:8px; display:flex; align-items:center; justify-content:center; font-family:'Raleway',sans-serif; font-weight:700; font-size:17px; color:var(--blue); flex-shrink:0; }
+  .logo-words { display:flex; flex-direction:column; line-height:1.2; }
+  .logo-words .brand { font-size:17px; font-weight:700; color:var(--white); letter-spacing:0.08em; text-transform:uppercase; }
+  .logo-words .sub { font-size:10px; font-weight:400; color:rgba(255,255,255,0.6); letter-spacing:0.14em; text-transform:uppercase; }
+  .header-badge { font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.55); }
+
+  .hero { background:var(--blue); padding:3rem 2rem 3.75rem; text-align:center; position:relative; overflow:hidden; }
+  .hero-deco { position:absolute; border-radius:50%; background:rgba(255,255,255,0.04); pointer-events:none; }
+  .d1 { width:320px; height:320px; top:-120px; right:-80px; }
+  .d2 { width:200px; height:200px; bottom:-90px; left:-50px; }
+  .hero-eyebrow { display:inline-block; border:1px solid rgba(196,40,115,0.5); background:rgba(196,40,115,0.12); color:#F0A0CC; font-size:10px; font-weight:600; letter-spacing:0.18em; text-transform:uppercase; padding:5px 16px; border-radius:20px; margin-bottom:1.1rem; }
+  .hero h1 { font-size:clamp(1.6rem,4vw,2.25rem); font-weight:700; color:var(--white); margin-bottom:0.6rem; line-height:1.25; }
+  .hero h1 span { color:#F0A0CC; }
+  .hero p { font-size:0.975rem; color:rgba(255,255,255,0.65); max-width:480px; margin:0 auto; }
+
+  .main { max-width:800px; margin:0 auto; padding:2.5rem 1.5rem 5rem; }
+
+  .card { background:var(--white); border-radius:var(--r-lg); box-shadow:var(--shadow); border:1px solid rgba(35,60,125,0.07); padding:1.75rem 1.75rem 1.5rem; margin-bottom:1.25rem; }
+  .card-title { display:flex; align-items:center; gap:9px; font-size:0.72rem; font-weight:700; color:var(--blue); text-transform:uppercase; letter-spacing:0.14em; margin-bottom:1.25rem; padding-bottom:0.875rem; border-bottom:2px solid var(--blue-pale); }
+  .card-title svg { width:17px; height:17px; stroke:var(--blue); flex-shrink:0; }
+
+  .form-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:1.1rem; }
+  @media(max-width:520px){.form-grid-2{grid-template-columns:1fr;}}
+  .field { display:flex; flex-direction:column; gap:6px; }
+  .field label { font-size:0.72rem; font-weight:700; color:var(--n700); text-transform:uppercase; letter-spacing:0.1em; min-height:2.3rem; display:flex; align-items:flex-end; }
+  .field input,.field select { height:46px; padding:0 14px; border:1.5px solid var(--n300); border-radius:var(--r-md); font-family:'Raleway',sans-serif; font-size:0.9375rem; font-weight:500; color:var(--n900); background:var(--white); transition:border-color 0.15s,box-shadow 0.15s; outline:none; width:100%; }
+  .field input:focus,.field select:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(35,60,125,0.1); }
+  .field input[readonly] { background:var(--n50); color:var(--n500); cursor:default; font-weight:400; }
+  .field-hint { font-size:0.8rem; color:var(--n500); margin-top:0.9rem; line-height:1.55; }
+  .annee-row { margin-bottom:1.1rem; }
+  .field-hint strong { color:var(--n700); }
+
+  .banner { display:none; align-items:flex-start; gap:10px; border-radius:var(--r-md); padding:12px 16px; font-size:0.875rem; font-weight:500; margin-bottom:1.25rem; line-height:1.5; }
+  .banner svg { width:18px; height:18px; flex-shrink:0; margin-top:1px; }
+  .banner-prorata { background:var(--blue-pale); border:1px solid var(--blue-light); color:var(--blue-dark); }
+  .banner-prorata svg { stroke:var(--blue); }
+  .banner-warn { background:#FFF8ED; border:1px solid #FBD38D; color:#7B4E12; }
+  .banner-warn svg { stroke:#D97706; }
+
+  .intro-notice { background:var(--blue-pale); border:1.5px solid var(--blue-light); border-radius:var(--r-lg); padding:1.1rem 1.4rem; margin-bottom:1.25rem; font-size:0.875rem; color:var(--blue-dark); line-height:1.65; }
+
+  .table-wrap { width:100%; overflow-x:auto; }
+  .result-table { width:100%; min-width:560px; border-collapse:collapse; font-family:'Raleway',sans-serif; }
+  .result-table thead th { font-size:0.68rem; font-weight:700; color:var(--n500); text-transform:uppercase; letter-spacing:0.08em; padding:0 10px 10px; text-align:right; border-bottom:1.5px solid var(--n100); white-space:nowrap; }
+  .result-table thead th:first-child { text-align:left; }
+  .result-table tbody tr:hover { background:var(--n50); }
+  .result-table tbody td { padding:13px 10px; border-bottom:1px solid var(--n100); vertical-align:middle; text-align:right; white-space:nowrap; }
+  .result-table tbody td:first-child { text-align:left; white-space:normal; }
+  @media screen and (max-width:600px){
+    .table-wrap{overflow:visible;}
+    .result-table{min-width:0;}
+    .result-table thead{display:none;}
+    .result-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(min-content,1fr);column-gap:8px;row-gap:8px;padding:14px 0;border-bottom:1px solid var(--n100);}
+    .result-table tbody tr:hover{background:none;}
+    .result-table tbody td{padding:0;border:0;text-align:left;white-space:normal;}
+    .result-table tbody td:first-child{grid-column:1 / 3;grid-row:1;align-self:center;}
+    .result-table tbody td.td-amt{grid-column:3;grid-row:1;align-self:center;text-align:right;font-size:1rem;white-space:nowrap;}
+    .result-table tbody td.td-amt .td-ann{white-space:normal;font-weight:500;}
+    .result-table tbody td.td-rate{grid-row:2;background:var(--n50);border-radius:8px;padding:6px 8px;font-size:0.85rem;white-space:nowrap;}
+    .result-table tbody td.td-rate::before{content:attr(data-label);display:block;font-size:0.6rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--n500);margin-bottom:2px;}
+  }
+  @media screen and (max-width:380px){
+    .result-table tbody tr{column-gap:6px;}
+    .result-table tbody td.td-rate{padding:6px;font-size:0.8rem;}
+    .result-table tbody td.td-rate::before{font-size:0.55rem;letter-spacing:0.03em;}
+  }
+  .td-name { font-size:0.9rem; font-weight:600; color:var(--n900); }
+  .td-meta { font-size:0.775rem; color:var(--n500); margin-top:2px; }
+  .td-rate { font-size:0.875rem; color:var(--n700); font-weight:500; }
+  .td-amt { font-size:0.9375rem; font-weight:700; color:var(--blue); white-space:nowrap; }
+  .td-ann { font-size:0.75rem; color:var(--n500); font-weight:500; margin-top:3px; white-space:nowrap; }
+
+  .total-row { border-radius:var(--r-md); padding:16px 18px; margin-top:1.25rem; background:var(--blue-pale); border:1.5px solid var(--blue-light); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  .total-row .total-tag { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--blue-mid); }
+  .total-row .total-amount { font-size:1.4rem; font-weight:700; color:var(--blue-dark); line-height:1.2; }
+  .total-row .total-monthly { font-size:0.8rem; color:var(--blue-mid); font-weight:500; margin-top:2px; }
+  .result-note { font-size:0.775rem; color:var(--n500); margin-top:1.25rem; line-height:1.65; padding-top:0.875rem; border-top:1px solid var(--n100); }
+
+  /* ACTIONS BAR */
+  .actions-bar { display:flex; gap:12px; flex-wrap:wrap; margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--n100); }
+  .btn-action { display:inline-flex; align-items:center; gap:8px; padding:0 20px; height:44px; border-radius:var(--r-md); font-family:'Raleway',sans-serif; font-size:0.85rem; font-weight:700; letter-spacing:0.04em; cursor:pointer; transition:all 0.15s; text-decoration:none; border:none; }
+  .btn-pdf-sim { background:var(--blue); color:var(--white); }
+  .btn-pdf-sim:hover { background:var(--blue-dark); }
+  .btn-pdf-sim svg { stroke:var(--white); width:16px; height:16px; }
+  .btn-pdf-garanties { background:var(--white); color:var(--fuchsia); border:1.5px solid var(--fuchsia-light); }
+  .btn-pdf-garanties:hover { background:var(--fuchsia-pale); }
+  .btn-pdf-garanties svg { stroke:var(--fuchsia); width:16px; height:16px; }
+
+  /* PRINT STYLES — utilisées par le téléchargement PDF de la simulation */
+  @media print {
+    body { background:white; font-family:'Raleway',sans-serif; }
+    .site-header,.hero,.main > .card:not(#resultsCard),.actions-bar,.site-footer { display:none !important; }
+    #resultsCard { display:block !important; box-shadow:none; border:none; padding:0; margin:0; }
+    .card-title { border-bottom:2px solid #233C7D; }
+    .print-header { display:block !important; }
+    @page { margin:1.5cm; size:A4; }
+  }
+  .print-header { display:none; margin-bottom:2rem; }
+  .print-header .ph-logo { font-size:22px; font-weight:700; color:var(--blue); letter-spacing:0.06em; }
+  .print-header .ph-sub { font-size:11px; color:var(--n500); margin-top:2px; letter-spacing:0.08em; text-transform:uppercase; }
+  .print-header .ph-title { font-size:15px; font-weight:600; color:var(--n700); margin-top:1rem; }
+  .print-header .ph-date { font-size:12px; color:var(--n500); margin-top:3px; }
+  .mention-nc { font-size:0.75rem; font-style:italic; color:var(--n500); margin-top:0.6rem; line-height:1.5; }
+  .ph-recap { margin-top:12px; padding:10px 12px; border:1px solid var(--n300); border-radius:6px; font-size:11.5px; color:var(--n700); line-height:1.6; }
+  .ph-recap strong { color:var(--n900); font-weight:600; }
+  .ph-recap ul { margin:2px 0 0 18px; padding:0; }
+  @media print { .mention-nc { font-size:10.5px; } }
+  .print-footer-note { display:none; font-size:10px; color:var(--n500); margin-top:2rem; padding-top:1rem; border-top:1px solid var(--n300); line-height:1.6; }
+  @media print { .print-footer-note { display:block !important; } }
+
+  .site-footer { background:var(--blue-dark); padding:1.75rem 2rem; text-align:center; }
+  .site-footer p { font-size:0.775rem; color:rgba(255,255,255,0.45); line-height:1.7; }
+
+  @media(max-width:580px){
+    .card{padding:1.25rem;}
+    .header-badge{display:none;}
+    .site-header{padding:0 1.25rem;}
+    .actions-bar{flex-direction:column;}
+    .btn-action{justify-content:center;}
+    .total-row{flex-direction:column; align-items:flex-start;}
+  }
+</style>
+<style>
+  .copy-btn { display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 12px; border-radius:var(--r-sm); border:1.5px solid var(--blue-light); background:var(--white); color:var(--blue); font-family:'Raleway',sans-serif; font-weight:700; font-size:0.78rem; cursor:pointer; }
+  .copy-btn:hover { background:var(--blue-pale); }
+  .copy-btn svg { width:14px; height:14px; stroke:var(--blue); }
+  .total-right { display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:flex-end; }
+  .total-sub { font-size:0.8rem; color:var(--blue-mid); font-weight:500; margin-top:2px; }
+  .field-error { display:none; color:#B42318; font-size:0.8rem; font-weight:600; margin-top:4px; }
+  .fin-row { border-radius:var(--r-md); padding:16px 18px; margin-top:0.9rem; margin-bottom:0.25rem; background:var(--fuchsia-pale); border:1.5px solid var(--fuchsia-light); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  .fin-row .total-tag { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--fuchsia-dark); }
+  .fin-row .total-sub { color:var(--fuchsia-dark); }
+  .fin-row .total-amount { font-size:1.4rem; font-weight:700; color:var(--fuchsia-dark); line-height:1.2; }
+  .fin-row .copy-btn { border-color:var(--fuchsia-light); color:var(--fuchsia-dark); }
+  .fin-row .copy-btn svg { stroke:var(--fuchsia-dark); }
+  .fin-row .copy-btn:hover { background:#fff; }
+  .row-gap { margin-top:1.1rem; }
+  @media(max-width:600px){ .fin-row{flex-direction:column; align-items:flex-start;} .total-right{justify-content:flex-start;} }
+  @media print { .copy-btn, .intro-notice { display:none !important; } }
+</style>
+<style>
+  .tot-annuel { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 10px 0; font-size:0.85rem; color:var(--n700); font-weight:600; }
+  .tot-annuel b { color:var(--blue); font-size:0.95rem; }
+  @media screen and (max-width:600px){ .result-table tbody td.td-rate{ white-space:normal; font-size:0.78rem; padding:6px; } }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-deco d1"></div>
+  <div class="hero-deco d2"></div>
+  <span class="hero-eyebrow">PRAGA Assurances · Usage interne</span>
+  <h1>Simulateur <span>Prévoyance Stagiaires</span></h1>
+  <p>Calcul de la prime du contrat Prévoyance Stagiaires financée par PRAGA, selon les dates du stage</p>
+</section>
+
+<main class="main">
+
+  <div class="intro-notice">
+    La prime couvre trois garanties (Décès / IAD, Invalidité permanente / ITT et ITT), calculées sur le plafond du régime PRAGA de l'année du début du stage. Prime = durée du stage en jours × cotisation annuelle ÷ 365.
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Stage
+    </div>
+    <div class="form-grid-2">
+      <div class="field">
+        <label for="dateDebut">Date de début du stage</label>
+        <input type="date" id="dateDebut">
+      </div>
+      <div class="field">
+        <label for="dateFin">Date de fin du stage</label>
+        <input type="date" id="dateFin">
+        <p class="field-error" id="finError">La date de fin doit être postérieure à la date de début.</p>
+      </div>
+    </div>
+    <p class="field-hint" id="dureeHint"></p>
+  </div>
+
+  <div class="card" id="resultsCard" style="display:none">
+
+    <div class="print-header">
+      <div class="ph-logo">PRAGA Assurances</div>
+      <div class="ph-sub">Association loi 1901</div>
+      <div class="ph-title">Prime Prévoyance Stagiaires</div>
+      <div class="ph-date" id="printDate"></div>
+      <div class="ph-recap" id="printRecap"></div>
+    </div>
+
+    <div class="card-title">
+      <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Détail de la prime
+    </div>
+
+    <div class="banner banner-warn" id="warnBanner"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span id="warnText"></span></div>
+
+    <div id="resultBody">
+      <div class="banner banner-prorata" style="display:flex"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span id="baseText"></span></div>
+      <div class="table-wrap">
+        <table class="result-table">
+          <thead>
+            <tr>
+              <th style="text-align:left">Garantie</th>
+              <th>Base de cotisation</th>
+              <th>Taux</th>
+              <th>Mensualisée</th>
+              <th>Cotisation annuelle</th>
+            </tr>
+          </thead>
+          <tbody id="resultRows"></tbody>
+        </table>
+      </div>
+      <div class="tot-annuel"><span id="totAnnuelLib">Cotisation annuelle des 3 garanties</span><b id="totAnnuel">—</b></div>
+
+      <div class="total-row">
+        <div>
+          <div class="total-tag" id="totalTag">Prime financée par PRAGA</div>
+          <div class="total-sub" id="totalSub"></div>
+        </div>
+        <div class="total-right">
+          <div class="total-amount" id="prime">—</div>
+          <button type="button" class="copy-btn" id="copyBtn" title="Copier le montant (format 1234,56)">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span id="copyLabel">Copier</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="result-note" id="resultNote"></p>
+      <p class="mention-nc">Simulation indicative et non contractuelle, établie à partir des informations saisies.</p>
+
+      <div class="print-footer-note">
+        Calcul établi le <span id="printDateFooter"></span>. Prime TTC en euros, contrat Prévoyance Stagiaires.<br>
+        PRAGA Assurances · Association loi 1901 · praga-assurances.fr
+      </div>
+
+      <div class="actions-bar">
+        <button class="btn-action btn-pdf-sim" onclick="window.print()">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Imprimer / PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <p>
+    PRAGA Assurances · Association loi 1901 · outil interne du service Gestion<br>
+    Contrat Prévoyance Stagiaires : prime financée par PRAGA, calculée sur le plafond du régime PRAGA en vigueur, sous réserve de modification.
+  </p>
+</footer>
+
+<script>
+const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+function fmt(n) {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  return new Intl.NumberFormat('fr-FR', { minimumFractionDigits:2, maximumFractionDigits:2 }).format(n) + ' €';
+}
+const fmtPct = n => n.toLocaleString('fr-FR', { minimumFractionDigits:2, maximumFractionDigits:4 }) + ' %';
+const fmtD = d => d.toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric' });
+function parseISO(s) { if (!s) return null; const d = new Date(s + 'T00:00:00'); return isNaN(d.getTime()) ? null : d; }
+const $ = id => document.getElementById(id);
+let primeNeo = null;
+
+// Dernière année renseignée jusqu'à l'année demandée (les taux restent valables tant qu'ils ne changent pas)
+function derniere(obj, annee) {
+  const ys = Object.keys(obj || {}).map(Number).filter(y => y <= annee).sort((a, b) => b - a);
+  return ys.length ? obj[ys[0]] : null;
+}
+
+function calc() {
+  const debut = parseISO($('dateDebut').value), fin = parseISO($('dateFin').value);
+  $('finError').style.display = 'none';
+  $('dureeHint').textContent = '';
+  primeNeo = null;
+  if (!debut || !fin) { $('resultsCard').style.display = 'none'; return; }
+  if (fin <= debut) { $('finError').style.display = 'block'; $('resultsCard').style.display = 'none'; return; }
+
+  // Durée du stage : nombre de jours entre la date de début et la date de fin (comme DATEDIF « D » sous Excel)
+  const jours = Math.round((Date.UTC(fin.getFullYear(), fin.getMonth(), fin.getDate()) - Date.UTC(debut.getFullYear(), debut.getMonth(), debut.getDate())) / 86400000);
+  const annee = debut.getFullYear();
+  $('dureeHint').innerHTML = `Durée du stage : <strong>${jours} jour${jours > 1 ? 's' : ''}</strong> (du ${fmtD(debut)} au ${fmtD(fin)}). Barème appliqué : ${annee}, année du début du stage.`;
+  $('resultsCard').style.display = 'block';
+
+  const plafond = (REFERENTIEL[annee] || {}).plafondRCO;
+  const t = derniere(STAG.taux, annee);
+  if (typeof plafond !== 'number' || !t) {
+    $('warnBanner').style.display = 'flex';
+    $('warnText').textContent = `Le plafond du régime PRAGA (plafond RCO) ${annee} n'est pas encore renseigné dans le fichier des tarifs.`;
+    $('resultBody').style.display = 'none';
+    return;
+  }
+  $('warnBanner').style.display = 'none';
+  $('resultBody').style.display = 'block';
+
+  const baseDC  = plafond * 8 / 12;      // 8/12 du plafond du régime PRAGA
+  const baseInv = baseDC * 10 / 100;     // 10 % de la base Décès / IAD
+  const garanties = [
+    { nom: 'Décès / IAD',                  base: baseDC,  lib: '8/12 du plafond', taux: t.decesIad },
+    { nom: 'Invalidité permanente / ITT',  base: baseInv, lib: '10 % de la base Décès / IAD', taux: t.invaliditeItt },
+    { nom: 'ITT',                          base: baseInv, lib: '10 % de la base Décès / IAD', taux: t.itt },
+  ];
+  let total = 0;
+  $('resultRows').innerHTML = garanties.map(g => {
+    const annuel = g.base * g.taux / 100; total += annuel;
+    return `<tr>
+      <td><div class="td-name">${g.nom}</div><div class="td-meta">${g.lib}</div></td>
+      <td class="td-rate" data-label="Base">${fmt(g.base)}</td>
+      <td class="td-rate" data-label="Taux">${fmtPct(g.taux)}</td>
+      <td class="td-rate" data-label="Mensualisée">${fmt(annuel / 12)}</td>
+      <td class="td-amt">${fmt(annuel)}</td>
+    </tr>`;
+  }).join('');
+  const prime = round2(jours * total / 365);
+  primeNeo = prime;
+
+  $('baseText').innerHTML = `Plafond du régime PRAGA ${annee} : <strong>${fmt(plafond)}</strong>`;
+  $('totAnnuel').textContent = fmt(total);
+  $('prime').textContent = fmt(prime);
+  $('totalSub').textContent = `${jours} jour${jours > 1 ? 's' : ''} de stage × ${fmt(total)} ÷ 365`;
+  $('copyLabel').textContent = 'Copier';
+  $('resultNote').textContent = `* Prime = ${jours} jours × ${fmt(total)} (cotisation annuelle ${annee} des 3 garanties) ÷ 365 = ${fmt(prime)} (arrondi au centime). Taux annuels TTC.`;
+
+  $('printRecap').innerHTML =
+    `<div><strong>Stage :</strong> du ${fmtD(debut)} au ${fmtD(fin)} (${jours} jours)</div>` +
+    `<div><strong>Barème :</strong> ${annee} (plafond du régime PRAGA : ${fmt(plafond)})</div>`;
+  const now = new Date().toLocaleDateString('fr-FR', { day:'2-digit', month:'long', year:'numeric' });
+  $('printDate').textContent = `Calcul réalisé le ${now}`;
+  $('printDateFooter').textContent = now;
+}
+
+$('copyBtn').addEventListener('click', async () => {
+  if (primeNeo === null) return;
+  const txt = primeNeo.toFixed(2).replace('.', ',');
+  try { await navigator.clipboard.writeText(txt); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} ta.remove(); }
+  $('copyLabel').textContent = `Copié : ${txt}`;
+});
+['dateDebut', 'dateFin'].forEach(id => { $(id).addEventListener('change', calc); $(id).addEventListener('input', calc); });
+calc();
+</script>
+</body>
+</html>
